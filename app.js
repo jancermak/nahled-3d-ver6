@@ -122,6 +122,7 @@ async function spust(obsah) {
       m.transparent = false; m.needsUpdate = true;
       m.polygonOffset = true; m.polygonOffsetFactor = -1;
       o.castShadow = false;
+      if (m.name.startsWith("Potisk_Demo_")) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.7; }
     }
   });
   // horni konstrukce nevrha stin, jinak by zatemnila cely stanek
