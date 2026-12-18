@@ -130,6 +130,32 @@ async function spust(obsah) {
   skupiny.horni.traverse((o) => (o.castShadow = false));
   scene.add(gltf.scene);
 
+  // LED pasky u zeleneho pultu (v modelu jsou jen jako svetlo, v prohlizeci se musi dokreslit)
+  {
+    const gradient = (vodorovne) => {
+      const c = document.createElement("canvas"); c.width = c.height = 128;
+      const g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 128);
+      gr.addColorStop(0, "rgba(190,255,225,0.95)"); gr.addColorStop(0.35, "rgba(120,255,190,0.35)"); gr.addColorStop(1, "rgba(60,255,160,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    };
+    const zar = (sirka, vyska) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(sirka, vyska), new THREE.MeshBasicMaterial({
+        map: gradient(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      m.renderOrder = 5; return m;
+    };
+    const X0 = 4.26, X1 = 5.22, W = X1 - X0, XC = (X0 + X1) / 2;      // souradnice Blenderu: (x, y, z) -> three (x, z, -y)
+    const pasek = (y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(W, 0.006, 0.012), new THREE.MeshBasicMaterial({ color: 0xe6fff0, toneMapped: false }));
+      m.position.set(XC, z, -y); return m;
+    };
+    scene.add(pasek(0.055, 1.12), pasek(0.10, 0.126));
+    const steni = zar(W, 0.6);  steni.position.set(XC, 1.12 - 0.30, -0.098);          // svetlo z horniho pasku na celni panel
+    const podlaha = zar(W + 0.2, 0.8); podlaha.rotation.x = -Math.PI / 2; podlaha.position.set(XC, 0.056, 0.10 - 0.40 + 0.40 * 0 + 0.0);
+    podlaha.position.z = -(0.10 - 0.40);                                                // svetlo z dolniho pasku na podlahu pred pultem
+    scene.add(steni, podlaha);
+  }
+
   const kamera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 200);
   const ovladani = new OrbitControls(kamera, renderer.domElement);
   ovladani.enableDamping = true;
