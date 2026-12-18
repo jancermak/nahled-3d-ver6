@@ -122,6 +122,7 @@ async function spust(obsah) {
       m.transparent = false; m.needsUpdate = true;
       m.polygonOffset = true; m.polygonOffsetFactor = -1;
       o.castShadow = false;
+      if (m.name === "Potisk_Selfie_oblicej") { m.emissive.set(0x000000); m.emissiveMap = null; m.color.set(0x9a9a9a); }
       if (m.name.startsWith("Potisk_Demo_")) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.7; }
     }
   });
